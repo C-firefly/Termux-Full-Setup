@@ -5,7 +5,7 @@ One command to turn a fresh Termux into a ready-to-use environment: core tools, 
 Safe to re-run: every step checks what already exists and only repairs what is missing.
 
 <br>
-<p align="center"><img src="images/menu.png" alt="Termux Full Setup menu" width="320"></p>
+<p align="center"><img src="menu.png" alt="Termux Full Setup menu" width="320"></p>
 <br>
 <br>
 
