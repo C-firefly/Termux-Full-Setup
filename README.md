@@ -1,21 +1,27 @@
-🚀 Termux Full Setup System
+# Termux Full Setup
 
-A complete automated setup script for Termux that prepares a fresh Termux environment with essential packages, development tools, ZSH, Oh My Zsh, plugins, themes, utilities, and personal configuration.
+One command to turn a fresh Termux into a ready-to-use environment: core tools, **ZSH as your default shell** (Oh My Zsh + Powerlevel10k), handy CLI extras, and **Termux:API** with permissions, all with a clear **installed / remaining** summary at the end.
 
-The project is designed to make a fresh Termux installation ready for daily use with a single setup workflow.
+Safe to re-run: every step checks what already exists and only repairs what is missing.
 
----
+<br>
+<p align="center"><img src="images/menu.png" alt="Termux Full Setup menu" width="320"></p>
+<br>
+<br>
 
-📌 Features
+# Features
 
-- ✅ Automatic Termux storage permission
-- ✅ System package update & upgrade
-- ✅ Essential packages installation
-- ✅ Python installation
-- ✅ Git, Curl, Wget
-- ✅ Nano, Vim, Neovim
-- ✅ Tree, Zip, Unzip, Htop, Eza
-- ✅ ZSH installation
+- **Interactive menu** - pick only the sections you want, or press `A` for the recommended full setup
+- **ZSH as the default session** - Oh My Zsh, autosuggestions, syntax highlighting and the Powerlevel10k theme
+- **Safe config handling** - your existing `.zshrc` is backed up and only a marked block is managed
+- **Termux:API setup** - checks the Android app, opens the latest download page if it is missing, then runs the permission setup
+- **Optional packs** - development languages and network tools are not forced on you
+- **Status summary** - an item-by-item report of what is installed and what is left, with a progress bar
+- **Self-healing** - re-run any time to fix what failed or is missing
+<br>
+- **✅ Essential packages installation** -
+- ✅ Tree, Zip, Unzip, Htop, Eza, Git, Curl, Wget, Vim, Neovim
+- ** ✅ ZSH installation** -
 - ✅ Oh My Zsh installation
 - ✅ ZSH Autosuggestions
 - ✅ ZSH Syntax Highlighting
@@ -27,574 +33,114 @@ The project is designed to make a fresh Termux installation ready for daily use 
 - ✅ Modular installation system
 - ✅ Interactive installation menu
 
----
+<br>
 
-📂 Project Structure
+## Requirements
 
-Recommended project structure:
-
-Termux-Full-Setup/
-│
-├── setup.sh
-├── termux_full_setup.py
-│
-├── User/
-│   └── .zshrc
-│
-├── README.md
-│
-└── LICENSE
-
-After installation, the script creates:
-
-~/.my_bin/
-│
-└── User/
-    └── user_info.json
-
-
----
-
-⚙️ Requirements
-
-Before starting, make sure you have:
-
-- Android device
-- Termux
+- Android phone with **Termux** installed from **GitHub or F-Droid** (the Play Store build is outdated)
 - Internet connection
-- Enough free storage
-- Permission to access Termux storage
+- For the API step: the **Termux:API** Android app from the **same source** as Termux (the script helps you get it)
 
-«It is recommended to use the latest available Termux release from a trusted source.»
+<br>
 
----
+## Installation
 
-📥 Installation
-
-1. Clone the project
-
-If the project is hosted on GitHub:
-
-git clone https://github.com/C-Firefly/Termux-Full-Setup.git
-
-Enter the project directory:
-
+```bash
+pkg install git -y
+git clone https://github.com/<your-username>/Termux-Full-Setup.git
 cd Termux-Full-Setup
-
----
-
-2. Give execute permission
-
-chmod +x setup.sh
-
----
-
-3. Run the setup
-
-./setup.sh
-
-Or:
-
 bash setup.sh
+```
 
----
+`setup.sh` updates Termux, installs Python and starts the Python setup. Keep these files in the same folder:
 
-⚡ Quick Installation
+| File | Purpose |
+|------|---------|
+| `setup.sh` | Launcher: storage permission, `pkg update/upgrade`, Python, then starts the setup |
+| `termux_full_setup.py` | The main interactive setup |
+| `termux-api-setup.sh` | Termux:API permissions, self-test and quick toggles (Wi-Fi, torch, ...) |
 
-If you already have the project files in your Termux home directory:
+<br>
 
-chmod +x setup.sh && ./setup.sh
+## Menu
 
-The bootstrap script will:
+| # | Section | What it does |
+|---|---------|--------------|
+| 1 | **Mandatory packages** | git, curl, wget, zsh, nano, vim, neovim, tree, unzip, zip, htop, eza, python, jq, openssh, ncurses-utils, man |
+| 2 | **Development languages** *(optional)* | You choose: Node.js, C/C++ (Clang), Go, PHP, Rust |
+| 3 | **Network & web tools** *(optional)* | nmap, cloudflared, Python `requests` and `flask` |
+| 4 | **ZSH environment** | Oh My Zsh, plugins, Powerlevel10k, aliases, managed `.zshrc`, ZSH as default shell |
+| 5 | **Extras** | fzf, bat, ripgrep, fd, zoxide, tmux, Meslo Nerd Font, shared storage access |
+| 6 | **Status summary** | Shows installed / remaining items without installing anything |
+| 7 | **Termux:API** | API package, Android app check, permissions and self-test |
+| A | **Recommended full setup** | Runs sections **1, 4, 5 and 7** |
 
-Termux Storage
-      ↓
-Package Update
-      ↓
-Package Upgrade
-      ↓
-Python Installation
-      ↓
-termux_full_setup.py
-      ↓
-Full Setup
+Choose several sections at once, for example `4,5,7`, or add the optional packs with `2,3`.
 
----
+Mandatory packages (section 1) are always checked first.
 
-🧰 Bootstrap Script
+<br>
 
-The "setup.sh" file is responsible for preparing the basic environment before running Python.
+<!--
+  IMAGE 2 - setup summary screenshot
+  Save your image as images/summary.png, then use:
 
-Example:
+  <p align="center"><img src="images/summary.png" alt="Setup summary" width="320"></p>
+-->
 
-#!/data/data/com.termux/files/usr/bin/bash
+<br>
+<br>
 
-termux-setup-storage
-clear
+## How ZSH becomes the default
 
-pkg update -y
-pkg upgrade -y
+Termux starts the shell linked at `~/.termux/shell`. The setup:
 
-pkg install python -y
-clear
+1. runs `chsh -s zsh` and checks that the link really points to zsh (and creates it itself if `chsh` fails)
+2. adds a small fallback to `~/.bashrc` that hands over to zsh if a session still starts bash
+3. starts zsh once to test that the new configuration loads without errors
+4. offers to start zsh right away, so you do not have to restart Termux
 
-python termux_full_setup.py
+On the first zsh start, Powerlevel10k asks a few style questions. Run `p10k configure` any time to change the look.
 
-exit
+To open bash once without the fallback:
 
-The Python script handles the actual setup process.
+```bash
+TERMUX_NO_ZSH=1 bash
+```
 
----
+<br>
 
-🐍 Python Setup Script
+## Termux:API step
 
-Run manually with:
+Section 7 does this in order:
 
-python termux_full_setup.py
+1. Installs the `termux-api` package.
+2. Checks whether the **Termux:API Android app** answers.
+3. If it does not, opens the latest download page automatically (GitHub or F-Droid, matching your Termux), then waits while you install and open the app once.
+4. Runs `termux-api-setup.sh` (permission popups, storage, self-test).
+5. Verifies battery, SMS, call log and contacts access.
 
-Python is responsible for:
+Install the APK, open **Termux:API** once, return to Termux and press Enter. Or type `s` to skip and run section 7 again later.
 
-- Installation menu
-- User configuration
-- Package installation
-- ZSH configuration
-- Plugin installation
-- Theme installation
-- Network tools
-- Development tools
-- Custom configuration
+### Quick commands (`termux-api-setup.sh`)
 
----
+```bash
+bash termux-api-setup.sh              # full API setup
+bash termux-api-setup.sh status       # battery / Wi-Fi / phone info
+bash termux-api-setup.sh test         # re-run the API self-test
+bash termux-api-setup.sh perms        # re-run permission prompts / auto-grant
+bash termux-api-setup.sh torch on     # also: wifi, bt, data, airplane
+bash termux-api-setup.sh adb-pair     # ADB wireless self-pairing (no root)
+bash termux-api-setup.sh install      # install the shortcut command: tapi
+```
 
-👤 User Information
+Some Android limits apply: Bluetooth, mobile data and airplane mode need root, Shizuku or ADB; the script opens the settings page when it cannot do it directly.
 
-During setup, the script asks for:
+<br>
 
-Name        :
-Title       :
-Device Name :
+# Troubleshooting
 
-Example:
-
-Name        : Bruce Lee
-Title       : Developer
-Device Name : Galaxy S25 Ultra
-
-The information is stored in:
-
-~/.my_bin/User/user_info.json
-
-Example:
-
-{
-    "name": "Bruce Lee",
-    "title": "Developer",
-    "device_name": "Galaxy S25 Ultra"
-}
-
-This information can later be used by banners, scripts, aliases, or other Termux tools.
-
----
-
-🐚 ZSH Setup
-
-The ZSH installation follows this order:
-
-ZSH
- ↓
-Oh My Zsh
- ↓
-Plugins
- ↓
-Powerlevel10k
- ↓
-Custom .zshrc
-
-This order is important.
-
-Install ZSH
-
-pkg install zsh -y
-
-Install Oh My Zsh
-
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
----
-
-🔌 ZSH Plugins
-
-The setup installs:
-
-ZSH Autosuggestions
-
-git clone https://github.com/zsh-users/zsh-autosuggestions \
-${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-
-ZSH Syntax Highlighting
-
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
-${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-
----
-
-🎨 Powerlevel10k
-
-Install:
-
-git clone --depth=1 https://github.com/romkatv/powerlevel10k \
-~/.oh-my-zsh/custom/themes/powerlevel10k
-
-After installation, the custom ".zshrc" can configure the theme.
-
----
-
-📝 Custom ".zshrc"
-
-The project can replace the generated ".zshrc" with a custom configuration.
-
-Recommended workflow:
-
-Install ZSH
-     ↓
-Install Oh My Zsh
-     ↓
-Install Plugins
-     ↓
-Install Powerlevel10k
-     ↓
-Backup existing .zshrc
-     ↓
-Copy custom .zshrc
-
-Example:
-
-shutil.copy2(
-    custom_zshrc,
-    os.path.join(HOME, ".zshrc")
-)
-
-A backup should be created before replacing the existing configuration.
-
-Example:
-
-~/.zshrc.backup
-
----
-
-📦 Mandatory Packages
-
-The setup installs essential packages such as:
-
-pkg install git curl wget zsh nano vim neovim tree unzip zip htop eza -y
-
-These provide:
-
-Package| Purpose
-Git| Version control
-Curl| HTTP/network requests
-Wget| File downloading
-ZSH| Advanced shell
-Nano| Simple text editor
-Vim| Advanced terminal editor
-Neovim| Modern Vim
-Tree| Directory visualization
-Zip| Archive creation
-Unzip| Archive extraction
-Htop| System monitoring
-Eza| Modern "ls" replacement
-
----
-
-💻 Development Environment
-
-The project can install common development tools.
-
-Node.js
-
-pkg install nodejs -y
-
-C/C++
-
-pkg install clang -y
-
-Go
-
-pkg install golang -y
-
----
-
-🌐 Network Tools
-
-Optional network tools include:
-
-pkg install nmap -y
-
-pkg install php -y
-
-pkg install cloudflared -y
-
-Python packages:
-
-pip install requests
-
-pip install flask
-
----
-
-🖥️ Aliases
-
-The project can create:
-
-~/.oh-my-zsh/custom/aliases/from_setup.zsh
-
-Example aliases:
-
-alias ls='eza --icons --group-directories-first'
-alias ll='eza -l --icons'
-alias la='eza -la --icons'
-alias tree='eza -T --icons'
-alias update='pkg update && pkg upgrade -y'
-
-These aliases make common Termux operations faster.
-
----
-
-🔄 Workflow
-
-The complete setup workflow is:
-
-                    START
-                      │
-                      ▼
-             Storage Permission
-                      │
-                      ▼
-              Update Termux
-                      │
-                      ▼
-             Upgrade Packages
-                      │
-                      ▼
-              Install Python
-                      │
-                      ▼
-            Run Python Installer
-                      │
-                      ▼
-              Create Folders
-                      │
-                      ▼
-            Collect User Info
-                      │
-                      ▼
-          ┌─────────────────────┐
-          │   Installation Menu │
-          └─────────────────────┘
-                      │
-          ┌───────────┼───────────┐
-          ▼           ▼           ▼
-       Python       ZSH          Tools
-                      │
-                      ▼
-                 Oh My Zsh
-                      │
-                      ▼
-                   Plugins
-                      │
-                      ▼
-                 Powerlevel10k
-                      │
-                      ▼
-                Custom .zshrc
-                      │
-                      ▼
-                Other Tools
-                      │
-                      ▼
-                 COMPLETED
-
----
-
-🧭 Installation Menu
-
-The recommended menu structure is:
-
-========================================
-       Welcome to Termux Setup...
-========================================
-
-What do you want to setup?
-
-✓ Mandatory (Auto Installed)
-
-1. Git, wget, curl
-2. Python
-3. Languages
-4. Network Tools
-5. ZSH + Plugins + Theme
-6. Tools
-All
-
-Example:
-
-Enter your choice:
-
-5
-
-will install the ZSH environment.
-
-Multiple selections:
-
-2,3,5,6
-
-Everything:
-
-All
-
----
-
-🔐 Backup & Safety
-
-Before replacing configuration files, the setup should create backups.
-
-For example:
-
-cp ~/.zshrc ~/.zshrc.backup
-
-The Python implementation can use:
-
-shutil.copy2(
-    target_zshrc,
-    backup_zshrc
-)
-
-Never overwrite an existing configuration without a backup unless the user explicitly chooses to do so.
-
----
-
-🔄 Reloading ZSH
-
-The setup script does not need to execute:
-
-source ~/.zshrc
-
-inside Python.
-
-After the setup is finished, either restart Termux or run:
-
-source ~/.zshrc
-
-This loads the new configuration.
-
----
-
-✅ Advantages
-
-🚀 Fast Setup
-
-A fresh Termux environment can be prepared with one workflow.
-
-🧩 Modular
-
-Different components can be installed independently.
-
-🎨 Customizable
-
-Users can provide their own:
-
-- ".zshrc"
-- aliases
-- theme
-- banner
-- scripts
-
-💾 Persistent Configuration
-
-User information is saved locally:
-
-~/.my_bin/User/user_info.json
-
-🛠 Developer Friendly
-
-Provides common tools for:
-
-- Python
-- Node.js
-- C/C++
-- Go
-- Git
-- Networking
-
-🐚 Better Shell Experience
-
-ZSH + Oh My Zsh + Autosuggestions + Syntax Highlighting + Powerlevel10k provide a much better interactive terminal experience.
-
----
-
-⚠️ Guidelines
-
-1. Run on a Fresh Termux Installation
-
-For the best result, run the setup on a relatively clean Termux environment.
-
-2. Keep Internet Connected
-
-Several components are downloaded from the internet.
-
-3. Do Not Interrupt Package Installation
-
-Avoid closing Termux while:
-
-pkg update
-pkg upgrade
-pkg install
-
-is running.
-
-4. Backup Configuration
-
-Always backup:
-
-~/.zshrc
-
-before replacing it.
-
-5. Check Installation Errors
-
-Do not assume a command succeeded only because the script continued.
-
-The installer should ideally check the return code of commands.
-
-6. Avoid Duplicate Git Clones
-
-Before cloning plugins or themes, check whether the directory already exists.
-
-Example:
-
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
-    git clone ...
-fi
-
-7. Keep Secrets Out of Git
-
-Never commit:
-
-API keys
-BOT tokens
-Passwords
-Private credentials
-Personal secrets
-
-to the repository.
-
-Use environment variables or local configuration files instead.
-
----
-
-🐞 Troubleshooting
-
-Python command not found
+## Python command not found
 
 Install Python:
 
@@ -654,165 +200,112 @@ Or completely restart Termux.
 
 ---
 
-🧹 Uninstallation
+**ZSH is not the default after setup**
+Close Termux completely (swipe it away) and open it again. Then check with `echo $SHELL` or `readlink ~/.termux/shell`.
 
-This project mainly installs packages and configuration files. It does not provide a complete automatic uninstall by default.
+**Icons look like empty boxes**
+Install the Nerd Font from section 5 and restart Termux.
 
-To remove the project's generated data:
+**Termux:API does not respond**
+Open the Termux:API app once, set its battery usage to *Unrestricted*, and make sure it came from the same source (GitHub or F-Droid) as Termux.
 
-rm -rf ~/.my_bin
+**"No mirror or mirror group selected"**
+Harmless. Run `termux-change-repo` and pick a mirror group for more reliable downloads.
 
-To remove the custom aliases:
+<br>
 
-rm -f ~/.oh-my-zsh/custom/aliases/from_setup.zsh
+## Files the setup changes
 
-«Be careful when using "rm -rf". Always verify the path before executing it.»
+| Path | Change |
+|------|--------|
+| `~/.zshrc` | A marked block is added or refreshed; a one-time backup is saved as `~/.zshrc.backup` |
+| `~/.bashrc` | A marked zsh fallback block; backup saved as `~/.bashrc.backup` |
+| `~/.termux/shell` | Link to zsh (the default shell) |
+| `~/.termux/font.ttf` | Meslo Nerd Font (existing font saved as `font.ttf.bak`) |
+| `~/.oh-my-zsh/custom/aliases/from_setup.zsh` | Aliases managed by the setup |
+| `~/.my_bin/User/user_info.json` | Your name, title and saved device profile |
+
+Nothing outside these paths is removed or overwritten.
+
+<br>
 
 ---
 
-📌 Recommended Development Practices
+# ⚠️ Guidelines
 
-When adding new installation modules:
+1. Run on a Fresh Termux Installation
 
-1. Create a separate function.
-2. Keep installation commands isolated.
-3. Check whether the package already exists.
-4. Handle errors.
-5. Avoid unnecessary duplicate installation.
-6. Keep user configuration separate from system installation.
-7. Backup configuration files before replacing them.
-8. Keep sensitive information outside the repository.
-9. Keep the main menu simple.
-10. Test each module independently.
+For the best result, run the setup on a relatively clean Termux environment.
+
+2. Keep Internet Connected
+
+Several components are downloaded from the internet.
+
+3. Do Not Interrupt Package Installation
+
+Avoid closing Termux while:
+
+pkg update
+pkg upgrade
+pkg install
+
+is running.
+
+4. Backup Configuration
+
+Always backup:
+
+~/.zshrc
+
+before replacing it.
+
+5. Check Installation Errors
+
+Do not assume a command succeeded only because the script continued.
+
+The installer should ideally check the return code of commands.
+
+6. Avoid Duplicate Git Clones
+
+Before cloning plugins or themes, check whether the directory already exists.
 
 Example:
 
-def install_example():
-    console.print("[bold green]Installing Example...[/bold green]")
-    run_cmd("pkg install example -y")
+if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
+    git clone ...
+fi
 
-Then add it to the menu and main workflow.
+7. Keep Secrets Out of Git
 
----
+Never commit:
 
-🧪 Testing
+API keys
+BOT tokens
+Passwords
+Private credentials
+Personal secrets
 
-Before releasing a new version, test:
+to the repository.
 
-[ ] Fresh Termux installation
-[ ] Storage permission
-[ ] Package update
-[ ] Python installation
-[ ] Mandatory packages
-[ ] User information
-[ ] ZSH installation
-[ ] Oh My Zsh
-[ ] Autosuggestions
-[ ] Syntax highlighting
-[ ] Powerlevel10k
-[ ] Custom .zshrc
-[ ] Development tools
-[ ] Network tools
-[ ] Alias installation
-[ ] Existing .zshrc backup
-[ ] Re-running the installer
+Use environment variables or local configuration files instead.
 
 ---
 
-🔁 Re-running the Installer
+## Contributing
 
-The installer should ideally be safe to run multiple times.
+Issues and pull requests are welcome. If something fails on your device, please include the Android version, the Termux version and the problem list shown at the end of the setup.
 
-Before installing:
-
-Does package exist?
-        │
-       YES
-        │
-     Skip
-        │
-       NO
-        │
-      Install
-
-Likewise for Git repositories:
-
-Directory exists?
-        │
-   ┌────┴────┐
-  YES        NO
-   │          │
- Skip       Clone
-
-This prevents duplicate installations and errors.
-
----
-
-📜 License
-
-Choose an appropriate open-source license for your project.
-
-For example:
-
-MIT License
-
-Add a "LICENSE" file to the repository if you choose MIT or another open-source license.
-
----
-
-👨‍💻 Author
-
-Termux Full Setup
-
-A personal automated Termux environment setup project.
-
----
-
-⭐ Support
+## ⭐ Support
 
 If this project is useful to you:
 
-⭐ Star the repository
-🍴 Fork the project
-🐛 Report bugs
-💡 Suggest improvements
+ ⭐ Star the repository<br>
+ 🍴 Fork the project<br>
+ 🐛 Report bugs<br>
+ 💡 Suggest improvements
 
----
+<br>
 
-🚀 Final Setup
+## Author
 
-After everything finishes:
-
-source ~/.zshrc
-
-Or simply restart Termux.
-
-Then verify:
-
-zsh --version
-
-python --version
-
-git --version
-
-eza --version
-
-If everything is installed correctly, your Termux environment is ready.
-
----
-
-🎉 Termux Ready!
-
-╔══════════════════════════════════════╗
-║                                      ║
-║       🚀 TERMUX SETUP COMPLETE       ║
-║                                      ║
-║   ZSH          ✓                     ║
-║   Plugins      ✓                     ║
-║   Theme        ✓                     ║
-║   Python       ✓                     ║
-║   Git          ✓                     ║
-║   Tools        ✓                     ║
-║   Configuration ✓                    ║
-║                                      ║
-╚══════════════════════════════════════╝
+Made by **Towhid (C-FIREFLIES)**.
