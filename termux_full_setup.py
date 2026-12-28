@@ -143,6 +143,8 @@ ALIAS_HEADER = "# managed by termux_full_setup.py"
 LEGACY_ALIAS_MARKER = "#___Termux-Setup___"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
+import t_common
 
 # Core tools: small, useful on every phone.
 MANDATORY_PACKAGES = [
@@ -2009,6 +2011,7 @@ def run_selected(choice):
 
     if "4" in choice:
         setup_zsh()
+        install_self()      # .zshrc may be new: load t- commands
 
     if "5" in choice:
         install_extras()
@@ -2018,12 +2021,108 @@ def run_selected(choice):
         setup_termux_api()
 
 
+# ============================================================
+# t-setup COMMANDS
+# ============================================================
+
+SELF_DIR = os.path.join(MY_BIN, "SETUP")
+SELF_FILES = ["termux_full_setup.py", "termux-api-setup.sh", "setup.sh", "t_common.py"]
+
+HELP = """t-setup              open the setup menu
+t-setup info         version, folder and what is installed
+t-setup clean        clean ~/.zshrc (keeps lock, banner, theme blocks)
+t-setup help         show this help
+t-setup uninstall    remove t-setup, its aliases and files"""
+
+CLEAN_HEAD = """# Clean .zshrc. The t- tools keep their own marked blocks.
+# Put personal aliases in ~/.my_bin/aliases.zsh
+export PATH="$HOME/.local/bin:$PATH"
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=5000
+SAVEHIST=5000
+setopt share_history hist_ignore_dups"""
+
+
+def install_self():
+    """Copy this project to ~/.my_bin/SETUP and create t-setup."""
+    os.makedirs(SELF_DIR, exist_ok=True)
+    if os.path.realpath(BASE_DIR) != os.path.realpath(SELF_DIR):
+        for name in SELF_FILES:
+            source = os.path.join(BASE_DIR, name)
+            if os.path.isfile(source):
+                shutil.copy2(source, os.path.join(SELF_DIR, name))
+    t_common.add_command("setup", Path(SELF_DIR) / "termux_full_setup.py")
+
+
+def find_block(text, pattern):
+    found = re.search(pattern, text, re.M | re.S)
+    return found.group(0) if found else ""
+
+
+def clean_zshrc():
+    old = read_text(TARGET_ZSHRC)
+    lock = find_block(old, t_common.LOCK_RE.pattern.replace("(?ms)", ""))
+    banner = find_block(old, r"^# >>> termux-banner >>>$.*?^# <<< termux-banner <<<$")
+    instant = find_block(old, r'^if \[\[ -r "\$\{XDG_CACHE_HOME[^\n]*p10k-instant-prompt.*?^fi$')
+    setup = find_block(old, "^" + re.escape(SETUP_MARKER) + "$.*?^" + re.escape(SETUP_MARKER_END) + "$")
+
+    print_warning("Lines outside those blocks are removed. A backup is saved.")
+    if not t_common.confirm("Clean ~/.zshrc now?"):
+        return
+    if old:
+        saved = TARGET_ZSHRC + ".before-clean-" + time.strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(TARGET_ZSHRC, saved)
+        print_info(f"Backup: {saved}")
+    t_common.write(Path(TARGET_ZSHRC), t_common.join(
+        lock, banner, instant, CLEAN_HEAD, setup, t_common.SOURCE_LINE))
+    print_success("Clean .zshrc written. Open a new session.")
+
+
+def uninstall():
+    if not t_common.confirm("Remove t-setup? Installed packages stay."):
+        return
+    if block_present(TARGET_ZSHRC, SETUP_MARKER, SETUP_MARKER_END) and t_common.confirm(
+            "Also remove its theme, plugins and aliases from Zsh?"):
+        pattern = re.escape(SETUP_MARKER) + r".*?" + re.escape(SETUP_MARKER_END) + r"\n?"
+        t_common.write(Path(TARGET_ZSHRC),
+                       re.sub(pattern, "", read_text(TARGET_ZSHRC), flags=re.S))
+        if ALIAS_HEADER in read_text(ALIAS_FILE):
+            os.remove(ALIAS_FILE)
+    t_common.remove_command("setup")
+    if os.path.isfile(API_MARKER):
+        os.remove(API_MARKER)
+    shutil.rmtree(SELF_DIR, ignore_errors=True)
+    print_success("t-setup removed. Open a new session.")
+
+
+def command(word):
+    word = word.lstrip("-")
+    if word in ("help", "h"):
+        print(HELP)
+    elif word == "info":
+        print(f"t-setup {SETUP_SCRIPT_VERSION}\n  folder: {SELF_DIR}")
+        print_summary()
+    elif word == "clean":
+        clean_zshrc()
+    elif word == "uninstall":
+        uninstall()
+    else:
+        print_warning(f"Unknown command: {word}")
+        print(HELP)
+        return 1
+    return 0
+
+
 def main():
+    if len(sys.argv) > 1:
+        return command(sys.argv[1])
+
     if not command_exists("pkg"):
         print_error("The 'pkg' command was not found. Run this inside Termux.")
         return 1
 
     create_folders()
+    install_self()
     refresh_device_profile()
 
     choice = menu()

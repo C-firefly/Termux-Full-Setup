@@ -9,6 +9,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON_SCRIPT="$SCRIPT_DIR/termux_full_setup.py"
 
+# t-setup commands need no update or storage prompt
+if [ "$#" -gt 0 ]; then
+    exec python "$PYTHON_SCRIPT" "$@"
+fi
+
 # ------------------------------------------------------------
 # Colors
 # ------------------------------------------------------------

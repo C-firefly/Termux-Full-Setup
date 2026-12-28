@@ -309,3 +309,17 @@ If this project is useful to you:
 ## Author
 
 Made by **Towhid (C-FIREFLIES)**.
+
+
+---
+
+## t-setup commands
+
+Install: `bash setup.sh`, then open a new session.
+
+```
+t-setup
+t-setup clean
+t-setup info | help
+t-setup uninstall
+```
